@@ -35,19 +35,57 @@ def prioridad(impacto, urgencia):
 def procesar(filas):
     """Devuelve una lista de tickets, un Counter y una lista de avisos."""
 
-    #lista vacía para cola
     cola = []
-    #Counter para conteo
-    Counter()
+    conteo = Counter(aceptadas=0, duplicadas=0, invalidas=0)
+    id_vistos = set()
+    avisos = []
 
-    id_vistos = ()
-    enumerate(filas, start=2)
-    return 
-    
+    for numero, fila in enumerate(filas, start=2):
 
-    # TODO 3. Recorré las filas, validá y detectá IDs repetidos.
-    # TODO 4. Ordená la cola y devolvé los tres resultados.
-    raise NotImplementedError("Completá procesar()")
+        if None in fila:
+            conteo["invalidas"] += 1
+            avisos.append(f"Fila {numero}: columnas adicionales.")
+            continue
+
+        codigo = (fila.get("id") or "").strip().upper()
+        descripcion = (fila.get("descripcion") or "").strip()
+        impacto = (fila.get("impacto") or "").strip()
+        urgencia = (fila.get("urgencia") or "").strip()
+
+        if not codigo or not descripcion:
+            conteo["invalidas"] += 1
+            avisos.append(f"Fila {numero}: faltan datos obligatorios.")
+            continue
+
+        if impacto not in {"1", "2", "3"} or urgencia not in {"1", "2" ,"3"}:
+            conteo["invalidas"] += 1
+            avisos.append(f"Fila {numero}: impacto o urgencia inválidos.")
+            continue
+
+        puntaje, categoria = prioridad(int(impacto), int(urgencia))
+
+        ticket = {
+            "id": codigo,
+            "descripcion": descripcion,
+            "puntaje": puntaje,
+            "prioridad": categoria
+
+        }
+        if codigo in id_vistos:
+            conteo["duplicadas"] += 1
+            avisos.append(f"Fila {numero}: ticket {codigo} duplicado.")
+            continue
+        
+        id_vistos.add(codigo)
+        
+        cola.append(ticket)
+        conteo["aceptadas"] += 1
+
+    cola.sort(key=lambda ticket: (-ticket["puntaje"], ticket["id"]))
+    return cola, conteo, avisos
+
+
+
 
 
 def main():
